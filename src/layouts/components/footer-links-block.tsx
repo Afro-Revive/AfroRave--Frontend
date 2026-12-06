@@ -11,6 +11,7 @@ export function FooterLinkBlock({ title, links, className }: IFooterLinks) {
           <Link
             key={item.name}
             to={item.href}
+            {...(item.newTab && { target: "_blank", rel: "noopener noreferrer" })}
             className="font-light text-[14px] hover:underline"
           >
             {item.name}
@@ -23,6 +24,7 @@ export function FooterLinkBlock({ title, links, className }: IFooterLinks) {
 
 export interface IFooterLinks {
   title: string;
-  links: { href: string; name: string }[];
+  /** newTab: opens in a new tab, for links to the creators site. */
+  links: { href: string; name: string; newTab?: boolean }[];
   className?: string;
 }

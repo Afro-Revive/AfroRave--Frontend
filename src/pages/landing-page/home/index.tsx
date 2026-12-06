@@ -238,6 +238,8 @@ function BecomeCreatorSection() {
 
         <Link
           to={getRoutePath("creators_home")}
+          target="_blank"
+          rel="noopener noreferrer"
           className="w-fit rounded-full bg-white font-semibold items-center inline-flex gap-2 px-7 py-3 font-input-mono text-xs uppercase tracking-wide text-black transition-colors hover:bg-white/90"
         >
           Get Started
