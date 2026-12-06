@@ -11,8 +11,11 @@ import { ShowMoreText } from "@/components/reusable/show-more-text";
 
 export default function EventDescription({
   event,
+  canSeeDetails = true,
 }: {
   event: EventDetailData;
+  /** False for a private event the viewer isn't approved for: no venue, and a cut description. */
+  canSeeDetails?: boolean;
 }) {
   return (
     <div className="flex w-full min-w-0 flex-col gap-6">
@@ -57,7 +60,8 @@ export default function EventDescription({
           </p>
 
           <p className="font-inter-tight text-sm md:text-base font-bold">
-            {formatDateLong(event.eventDate.startDate)} | {event.venue}
+            {formatDateLong(event.eventDate.startDate)}
+            {canSeeDetails && event.venue ? ` | ${event.venue}` : ""}
           </p>
 
           <p className="font-inter-tight text-sm md:text-base font-bold">
@@ -70,6 +74,7 @@ export default function EventDescription({
           <ShowMoreText
             text={event.description}
             limit={200}
+            expandable={canSeeDetails}
             className="text-sm font-inter-tight"
           />
         </div>

@@ -8,6 +8,8 @@ interface ShowMoreTextProps {
   /** Characters shown before the fold. */
   limit?: number
   className?: string
+  /** False: stays cut, with no Read more (a private event's teaser). */
+  expandable?: boolean
 }
 
 /**
@@ -16,23 +18,25 @@ interface ShowMoreTextProps {
  * event description from the editor) keeps its formatting and is cut by
  * height instead, since HTML can't be cut mid-tag.
  */
-export function ShowMoreText({ text, limit = 300, className }: ShowMoreTextProps) {
+export function ShowMoreText({ text, limit = 300, className, expandable = true }: ShowMoreTextProps) {
   const full = text?.trim() ?? ''
   if (!full) return null
 
-  if (isRichText(full)) return <ShowMoreRichText html={full} className={className} />
+  if (isRichText(full)) return <ShowMoreRichText html={full} className={className} expandable={expandable} />
 
-  return <ShowMorePlainText full={full} limit={limit} className={className} />
+  return <ShowMorePlainText full={full} limit={limit} className={className} expandable={expandable} />
 }
 
 function ShowMorePlainText({
   full,
   limit,
   className,
+  expandable,
 }: {
   full: string
   limit: number
   className?: string
+  expandable: boolean
 }) {
   const [isExpanded, setIsExpanded] = useState(false)
 
@@ -53,7 +57,7 @@ function ShowMorePlainText({
         {isExpanded || !needsToggle ? full : `${preview}...`}
       </p>
 
-      {needsToggle && (
+      {needsToggle && expandable && (
         <ToggleButton isExpanded={isExpanded} onToggle={() => setIsExpanded((prev) => !prev)} />
       )}
     </div>
@@ -65,7 +69,15 @@ function ShowMorePlainText({
  * Whether it needs the toggle is measured, since the length of the text alone
  * doesn't say how tall bullets and paragraphs make it.
  */
-function ShowMoreRichText({ html, className }: { html: string; className?: string }) {
+function ShowMoreRichText({
+  html,
+  className,
+  expandable,
+}: {
+  html: string
+  className?: string
+  expandable: boolean
+}) {
   const [isExpanded, setIsExpanded] = useState(false)
   const [overflows, setOverflows] = useState(false)
   const contentRef = useRef<HTMLDivElement>(null)
@@ -92,7 +104,7 @@ function ShowMoreRichText({ html, className }: { html: string; className?: strin
         dangerouslySetInnerHTML={{ __html: safeHtml }}
       />
 
-      {overflows && (
+      {overflows && expandable && (
         <ToggleButton isExpanded={isExpanded} onToggle={() => setIsExpanded((prev) => !prev)} />
       )}
     </div>

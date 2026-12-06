@@ -7,10 +7,13 @@ import EventDetailsSection from "./sections/event-details";
 import TicketSection from "./sections/tickets";
 import EventBookmarkButton from "./_components/event-bookmark-button";
 import { PrivateEventGuard } from "./_components/private-event-guard";
+import { useCanSeeEventDetails } from "@/hooks/use-private-event-mutations";
 import { useAfroStore } from "@/stores";
 
 export default function EventDetails({ event }: IEventDetailsProp) {
   const { isAuthenticated } = useAfroStore();
+  // A private event keeps its venue and full description for approved guests.
+  const canSeeDetails = useCanSeeEventDetails(event);
 
   return (
     <section className="md:pb-16 w-full flex flex-col items-center">
@@ -33,7 +36,7 @@ export default function EventDetails({ event }: IEventDetailsProp) {
         <div className="flex min-w-0 flex-col gap-8 md:gap-16 md:mt-14 mb-8">
 
           {/**Event Description */}
-          <EventDescription event={event} />
+          <EventDescription event={event} canSeeDetails={canSeeDetails} />
 
           {/**Tickets */}
           <PrivateEventGuard event={event}>
@@ -41,9 +44,11 @@ export default function EventDetails({ event }: IEventDetailsProp) {
           </PrivateEventGuard>
 
           {/**Location */}
-          <SectionContainer>
-            <EventLocation event_location={event.venue} />
-          </SectionContainer>
+          {canSeeDetails && (
+            <SectionContainer>
+              <EventLocation event_location={event.venue} />
+            </SectionContainer>
+          )}
 
           {/**Contact */}
           <ContactSection event={event} />
