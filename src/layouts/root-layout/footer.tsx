@@ -127,15 +127,14 @@ const footer_links: IFooterLinks[] = [
     title: "Company",
     links: [
       { href: getRoutePath("about_us"), name: "About Us" },
-      { href: getRoutePath("blog"), name: "Blog" },
-      { href: getRoutePath("creators"), name: "Creators" },
-      { href: getRoutePath("work_with_us"), name: "Work With Us" },
+      // The creators site opens in a new tab, so fans keep their place here.
+      { href: getRoutePath("creators_home"), name: "Creators", newTab: true },
+      { href: getRoutePath("creators_contact"), name: "Work With Us", newTab: true },
     ],
   },
   {
     title: "Helpful Links",
     links: [
-      { href: getRoutePath("sell"), name: "Sell" },
       { href: getRoutePath("help_center"), name: "Support" },
       { href: getRoutePath("refund_policy"), name: "Refund Policy" },
     ],

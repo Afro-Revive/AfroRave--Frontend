@@ -37,8 +37,7 @@ const footer_links: IFooterLinks[] = [
   {
     title: 'Company',
     links: [
-      { href: getRoutePath('blog'), name: 'Blog' },
-      { href: getRoutePath('work_with_us'), name: 'Work With Us' },
+      { href: getRoutePath('creators_contact'), name: 'Work With Us', newTab: true },
     ],
   },
 ]

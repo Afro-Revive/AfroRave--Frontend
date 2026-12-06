@@ -452,7 +452,7 @@ const AD_SLIDES: AdSlide[] = [
       "Rent Afrorevive Curve-Capable screens for seamless curved stage designs, wider viewing angles, and immersive visuals across concerts, brand activations and live productions.",
     button: {
       label: "Contact Us",
-      href: "/contact",
+      href: "https://www.instagram.com/afrorevive_/",
     },
   },
   {
@@ -471,7 +471,7 @@ const AD_SLIDES: AdSlide[] = [
       "From sound and lighting to staging, structures and full-scale production, Cytech World Communication delivers the technical backbone behind unforgettable events.",
     button: {
       label: "Learn More",
-      href: "/contact",
+      href: "https://www.cytechworld.com/",
     },
   },
 ];

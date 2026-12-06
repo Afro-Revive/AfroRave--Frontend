@@ -65,6 +65,7 @@ export default function SideBarMenu({ onClose }: MobileMenuProps) {
           <Link
             key={link.name}
             to={link.href}
+            {...(link.newTab && { target: "_blank", rel: "noopener noreferrer" })}
             onClick={onClose}
             className="text-white hover:text-white transition-colors font-work-sans text-xl hover:underline"
           >
@@ -324,7 +325,8 @@ const account_sections: AccountSection[] = [
 const menuLinks = [
   { href: getRoutePath("home"), name: "Discover" },
   { href: getRoutePath("blog"), name: "Blog" },
-  { href: getRoutePath("creators"), name: "Creators" },
+  // The creators site opens in a new tab, so fans keep their place here.
+  { href: getRoutePath("creators_home"), name: "Creators", newTab: true },
   { href: getRoutePath("help_center"), name: "Support" },
 ];
 

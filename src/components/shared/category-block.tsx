@@ -3,7 +3,7 @@ import { cn } from '@/lib/utils'
 import { getRoutePath } from '@/config/get-route-path'
 import { ArrowRight } from 'lucide-react'
 import { RenderEventImage } from './render-event-flyer'
-import { formatEventDate } from '@/lib/helper-func'
+import { formatEventDate, toVisibility } from '@/lib/helper-func'
 
 const MAX_HOME_EVENTS = 8
 
@@ -69,7 +69,8 @@ export function CategoryBlock({
               event_date={item.startDate}
               event_name={item.eventName}
               start_time={item.startTime}
-              showLocation={showLocation}
+              // A private event's venue is for approved guests only.
+              showLocation={showLocation && toVisibility(item.accessType) !== 'private'}
               layout={layout}
               display={display}
             />
@@ -168,6 +169,8 @@ export interface IEventCardData {
   startTime: string
   customUrl: string
   desktopMedia?: { flyer?: string }
+  /** "Private" or "Public". */
+  accessType?: string
 }
 
 interface ICategoryBlock {

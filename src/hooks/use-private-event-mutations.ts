@@ -1,3 +1,6 @@
+import { toVisibility } from '@/lib/helper-func'
+import { useAfroStore } from '@/stores'
+import type { EventDetailData } from '@/types'
 import { eventKeys } from '@/lib/event-keys'
 import { privateEventKeys } from '@/lib/private-event-keys'
 import { privateEventService } from '@/services/private-event.service'
@@ -67,6 +70,22 @@ function invalidateApplicationSettings(queryClient: QueryClient, eventId: string
  * Where the signed-in viewer stands with a private event: not requested,
  * pending, approved or denied, and whether they can request or buy.
  */
+/**
+ * Whether the viewer may see a private event's venue and full description:
+ * approved guests can. Public events are open to everyone.
+ */
+export function useCanSeeEventDetails(event: Pick<EventDetailData, 'eventId' | 'accessType'>): boolean {
+  const isPrivate = toVisibility(event.accessType) === 'private'
+  const isAuthenticated = useAfroStore((state) => state.isAuthenticated)
+  // The same query the private event guard makes, so it's fetched once.
+  const { data: access } = useGetViewerAccessStatus(event.eventId, {
+    enabled: isPrivate && isAuthenticated,
+  })
+
+  if (!isPrivate) return true
+  return !!(access?.canPurchaseTickets || access?.status === 'Approved')
+}
+
 export function useGetViewerAccessStatus(eventId?: string, options?: { enabled?: boolean }) {
   return useQuery({
     queryKey: privateEventKeys.accessStatus(eventId ?? ''),

@@ -28,6 +28,12 @@ organizer side, see [ORGANIZER-SIDE.md](./ORGANIZER-SIDE.md).
 in `.env.local`. It refuses to start without it. Staging is
 `https://dev.afrorevive.com`; production is `https://api.afrorevive.com`.
 
+`VITE_MAIN_SITE_URL` is optional. It's the fan site's address, used by the
+admin portal on its own subdomain to link to an event's public page. Without
+it, `admin.afrorevive.com` links to `https://www.afrorevive.com`. Set it on the
+staging admin site (`admin-dev…`), whose fan site can't be worked out from its
+name.
+
 **Commands:** `yarn dev`, `yarn build` (type check, then bundle), `yarn test`,
 `yarn lint`.
 
@@ -57,6 +63,7 @@ src/
 │   │   ├── listed-tickets/    Tickets the fan is reselling
 │   │   ├── settings/          Change password, log out
 │   │   └── complete-profile/  /complete-profile — reached from an email link
+│   ├── crew-invite/           /crew/invite/:inviteCode — where a crew invite email's link lands
 │   ├── auth/                  Login, sign-up and reset-password forms
 │   └── support/               /contact-support — contact form, sent to POST /api/Support
 ├── layouts/
@@ -108,6 +115,7 @@ URL by hand. It calls `getRoutePath('key', params)` from
 | `/my-tickets/:eventId` | `fans/my-tickets/individual-active-tickets` | user dashboard | Yes |
 | `/listed-tickets` | `fans/listed-tickets` | user dashboard | Yes |
 | `/invite/accept?token=…` | `fans/accept-invite` | root | No (it opens the login itself) |
+| `/crew/invite/:inviteCode` | `crew-invite` | root | No (it opens the login itself) |
 | `/events/:eventId/cart` | `landing-page/event-page/cart` | none (full screen) | No |
 | `/events/:eventId/checkout` | `landing-page/checkout` | none (full screen) | No (it shows the login form) |
 | `/payment-confirmation` |
@@ -294,7 +302,8 @@ The cart is the most involved fan flow. The rules:
 6. **Checkout page** (`/events/:eventId/checkout`, `checkout/index.tsx`). It has no layout, so it brings its own `AuthProvider` and `<AuthModal />`.
    - Signed out: shows `UserLoginForm` with `onLoginSuccess={() => {}}` so the fan stays in checkout.
    - Signed in: shows `CheckoutSummary` with the promo code, the totals accordion, and a 15-minute countdown.
-   - **Prices and the fee:** lines are priced at the ticket's `basePrice`, and the TOTAL accordion (`_component/totalPrice-accordion.tsx`) adds the sum of each line's API `fee` × quantity, then takes off the promo discount. Nothing is calculated from `VITE_TICKET_SALES_PERCENTAGE`. Resale lines carry no fee.
+   - **Prices and the fee:** lines are priced at the ticket's `basePrice`, and the TOTAL accordion (`_component/totalPrice-accordion.tsx`) adds the sum of each line's API `fee` × quantity, then takes off the promo discount. Resale lines come without a fee, so the summary adds the admin's resale fee (`usePlatformFees().fees.ticketResale`) to them, as the backend does at payment.
+   - **Fees come from the admin portal, never env:** `usePlatformFees()` (`src/hooks/use-platform-fees.ts`) reads the public `GET /api/Configuration/fees`. Resale: the buyer pays the resale fee on top, and the seller is paid the full listing price, so the listing screens show the full price as the payout. The listing modal also stops the price at the Resale Price Cap.
    - **The ticket's price fields** (from the API): `price` and `basePrice` are the organizer's price; `fee` is the fan's fee per ticket in naira (8%, `feePercentage` 0.08); `salesPrice` = base + fee, what a fan pays; `resalePrice` equals `salesPrice`. A ₦10,000 ticket: `fee` 800, `salesPrice` 10,800.
    - **The countdown** starts the moment the server reserves the tickets: when `useSyncCartToServer` succeeds (Continue on the cart page) and when `useLogin` syncs the cart (logging in at checkout). Each sync restarts it. The start is saved in the store, so a refresh carries on counting. The summary only displays it.
    - **Extending:** in the last two minutes, while the reservation still exists, a "Need more time?" link appears. `useExtendReservation` fetches the fan's server cart (`GET /api/Cart`), calls `POST /api/Cart/{cartId}/extend-reservation` for every line, since each line has its own reservation, and restarts the countdown.
@@ -356,6 +365,23 @@ You're In links to the ticket in My Tickets and to the app for the QR code.
 
 Invite statuses: `Queued`, `Sent`, `Accepted`, `PaymentPending`, `Issued`,
 `Expired`, `Cancelled`.
+
+### Accepting a crew invite (`crew-invite`)
+
+Organizers add crew to an event in the mobile app, and the backend emails each
+one a link to `/crew/invite/{code}`. Crew can be any account type: fan,
+organizer or vendor. Like the ticket invite, the route sits with the public
+pages for the login modal:
+
+1. **The invite** comes from `useGetCrewInvite` (`GET /api/Crew/invite/{code}`, no login needed). A code the server doesn't know, or one whose status is `Removed` or `Expired`, shows **This invite is no longer valid**, with Discover Events.
+2. **Signed out:** the login opens over the page (`notice`, `signupNotice`, `stayOnPage`). If they close it, "Join the crew for {event}" offers Log In again.
+3. **Wrong account:** the shared Email Mismatch (`components/shared/email-mismatch.tsx`), as on the ticket invite.
+4. **Signed in as the invitee, status `Invited`:** `useAcceptCrewInvite` accepts at once, with no button. A ref holds the code already sent, so re-renders and StrictMode don't accept twice; a second accept would fail and show the wrong screen.
+5. **Accepted, or already `Active`** (a refresh, or the email opened again): **Welcome to the Crew!**, with the account type, a Forgot Password? link (the login's forgot-password form, in a modal) and the steps to get the app and choose Crew there.
+6. **Accepting fails** (for example, the event ended in between): no longer valid.
+
+Crew statuses: `Invited`, `Active`, `Removed`, `Expired`. Access ends 24 hours
+after the event ends.
 
 ### Listed tickets (`fans/listed-tickets`)
 
@@ -423,6 +449,7 @@ refreshes that event's tickets, promo codes and analytics.
 | `use-private-event-mutations.ts` | `useGetViewerAccessStatus`, `useRequestAccess` |
 | `use-newsletter.ts` | `useNewsletterSubscription` |
 | `use-invite-ticket-mutations.ts` | `useGetInviteTicketByToken`, `useAcceptInviteTicket`, `useVerifyInviteTicketPayment` |
+| `use-crew.ts` | `useGetCrewInvite`, `useAcceptCrewInvite` |
 
 ---
 
@@ -444,9 +471,9 @@ Query, not in a store.
 |---|---|
 | `components/ui/` | shadcn base components: button, dialog, select, table and so on. |
 | `components/reusable/` | Project wrappers: `BaseModal` (with `confirmClose`), `FormBase` and `FormField`, `BaseSelect`, `BaseDropdown`, `BaseAnimatedTab`, `ComingSoon`. |
-| `components/shared/` | Cross-page pieces: `CategoryBlock` (event cards), `RenderEventImage`, `Pagination`, `TicketSummaryCard`. |
+| `components/shared/` | Cross-page pieces: `CategoryBlock` (event cards), `RenderEventImage`, `Pagination`, `TicketSummaryCard`, `EmailMismatch` (the ticket and crew invites). |
 | `lib/format-price.ts` | `formatNaira(amount, { free, aproximate })`: `₦8,013.60`, `₦7,420`, `FREE`, `₦2.5K`. |
-| `lib/helper-func.ts` | Dates (`formatShortDate`, `formatTimeAgo`, `relativeDateGroup`), `toVisibility`, `copyToClipboard`, `maskEmail`, … |
+| `lib/helper-func.ts` | Dates (`formatShortDate`, `formatTimeAgo`, `relativeDateGroup`), `toVisibility`, `copyToClipboard`, `maskEmail`, `isSameEmail`, … |
 | `lib/environment.tsx` | `OnlyShowIf`: renders its children only when a condition is true. |
 
 ---
