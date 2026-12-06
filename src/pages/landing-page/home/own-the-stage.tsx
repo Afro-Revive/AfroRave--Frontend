@@ -112,9 +112,12 @@ function DetailsBlock({ title, href, linkName, details, position = 'first' }: ID
 }
 
 function LinkToAuth({ href, linkName }: { href: string; linkName: string }) {
+  // Links to the creators site open in a new tab, so fans keep their place here.
+  const newTab = href === getRoutePath('creators_home')
   return (
     <Link
       to={href}
+      {...(newTab && { target: '_blank', rel: 'noopener noreferrer' })}
       className='w-fit bg-deep-red text-sm font-light uppercase rounded-[6px] flex items-center justify-center text-center font-inter-tight px-4 py-2'>
       <span>{linkName}</span>
     </Link>

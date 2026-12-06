@@ -10,7 +10,7 @@ import {
   createRoutesFromElements,
   type RouteObject,
 } from 'react-router-dom'
-import { Toaster } from 'sonner'
+import { AppToaster } from './components/app-toaster'
 import { OrganizerAuthGuard } from './components/auth/organizer-auth-guard'
 import { VendorAuthGuard } from './components/auth/vendor-auth-guard'
 import { LoadingFallback } from './components/loading-fallback'
@@ -257,7 +257,7 @@ export default function Application() {
     <QueryClientProvider client={queryClient}>
       <RouterProvider router={router} />
       <ReactQueryDevtools initialIsOpen={false} />
-      <Toaster position='top-right' richColors closeButton duration={4000} />
+      <AppToaster />
     </QueryClientProvider>
   )
 }

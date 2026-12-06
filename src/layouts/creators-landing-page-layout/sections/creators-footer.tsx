@@ -53,7 +53,11 @@ export default function CreatorsFooter({ tone = 'light' }: { tone?: 'light' | 'd
 
           <nav className='flex flex-wrap items-center justify-center gap-x-3 gap-y-1 font-inter-tight text-[11px] md:text-[13px]'>
             {LINKS.map((link) => (
-              <Link key={link.name} to={link.href} className='hover:underline'>
+              <Link
+                key={link.name}
+                to={link.href}
+                {...(link.newTab && { target: '_blank', rel: 'noopener noreferrer' })}
+                className='hover:underline'>
                 {link.name}
               </Link>
             ))}
@@ -84,6 +88,5 @@ const LINKS = [
   { href: getRoutePath('terms_and_conditions'), name: 'Terms & Conditions' },
   { href: getRoutePath('home'), name: 'Discover events' },
   { href: getRoutePath('help_center'), name: 'Support' },
-  { href: getRoutePath('blog'), name: 'Blog' },
-  { href: getRoutePath('creators_contact'), name: 'Work with us' },
+  { href: getRoutePath('creators_contact'), name: 'Work with us', newTab: true },
 ]
